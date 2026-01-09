@@ -49,7 +49,10 @@ function updateStats() {
 function renderTable(expensesToRender: Expense[] = expenses) {
   expenseList.innerHTML = "";
 
-  if (expensesToRender.length === 0) {
+  // Sort transactions by date in descending order (most recent first)
+  const sortedExpenses = [...expensesToRender].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+
+  if (sortedExpenses.length === 0) {
     const row = document.createElement("tr");
     const cell = document.createElement("td");
     cell.colSpan = 5;
@@ -60,7 +63,7 @@ function renderTable(expensesToRender: Expense[] = expenses) {
     return;
   }
 
-  expensesToRender.forEach((expense) => {
+  sortedExpenses.forEach((expense) => {
     const row = document.createElement("tr");
     row.className = "hover:bg-slate-50 transition-colors";
 
