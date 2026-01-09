@@ -8,6 +8,7 @@ const expenseCategory = document.getElementById("category") as HTMLSelectElement
 const expenseDate = document.getElementById("date") as HTMLInputElement;
 const expenseList = document.getElementById("transaction-list") as HTMLTableSectionElement;
 const searchInput = document.getElementById("search-input") as HTMLInputElement;
+const toastContainer = document.getElementById("toast-container") as HTMLDivElement;
 
 const totalBalance = document.getElementById("total-balance") as HTMLParagraphElement;
 const totalIncome = document.getElementById("total-income") as HTMLParagraphElement;
@@ -20,6 +21,23 @@ expenseDate.value = today;
 expenseDate.defaultValue = today;
 
 let expenses: Expense[] = [];
+
+function showToast(message: string, type: "success" | "error" = "success") {
+  const toast = document.createElement("div");
+  toast.className = `pointer-events-auto min-w-[240px] px-4 py-3 rounded-lg shadow-lg text-white text-sm font-medium transition-all duration-300 transform translate-y-2 opacity-0 ${type === "success" ? "bg-emerald-600" : "bg-rose-600"}`;
+  toast.textContent = message;
+
+  toastContainer.appendChild(toast);
+
+  requestAnimationFrame(() => {
+    toast.classList.remove("translate-y-2", "opacity-0");
+  });
+
+  setTimeout(() => {
+    toast.classList.add("translate-y-2", "opacity-0");
+    setTimeout(() => toast.remove(), 300);
+  }, 3000);
+}
 
 function updateStorage() {
   localStorage.setItem("expenses", JSON.stringify(expenses));
@@ -109,6 +127,7 @@ function renderTable(expensesToRender: Expense[] = expenses) {
       const searchTerm = searchInput.value.toLowerCase();
       const filtered = expenses.filter((e) => e.description.toLowerCase().includes(searchTerm) || e.category.toLowerCase().includes(searchTerm));
       renderTable(filtered);
+      showToast("Transaction deleted successfully", "success");
     });
     actionCell.appendChild(deleteBtn);
     row.appendChild(actionCell);
@@ -127,7 +146,7 @@ expenseForm.addEventListener("submit", (e) => {
   e.preventDefault();
 
   if (isNaN(parseFloat(expenseAmount.value))) {
-    alert("Please enter a valid amount.");
+    showToast("Please enter a valid amount.", "error");
     return;
   }
 
@@ -148,6 +167,7 @@ expenseForm.addEventListener("submit", (e) => {
   updateStats();
   searchInput.value = "";
   renderTable();
+  showToast("Transaction added successfully", "success");
   expenseForm.reset();
 });
 
