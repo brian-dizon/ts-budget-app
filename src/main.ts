@@ -46,7 +46,12 @@ function updateStorage() {
 function loadStorage() {
   const storedExpenses = localStorage.getItem("expenses");
   if (storedExpenses) {
-    expenses = JSON.parse(storedExpenses);
+    try {
+      expenses = JSON.parse(storedExpenses);
+    } catch (error) {
+      console.error("Failed to parse expenses from local storage:", error);
+      expenses = [];
+    }
     updateStats();
     renderTable();
   }
